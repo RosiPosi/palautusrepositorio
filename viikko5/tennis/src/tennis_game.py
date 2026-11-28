@@ -35,7 +35,7 @@ class TennisGame:
         return score
 
     def leader_winner(self):
-        score_difference = self.player1_score - self. player2_score
+        score_difference = self.player1_score - self.player2_score
 
         if score_difference == 1:
             score = "Advantage player1"
