@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
-from web import app, main, pelit
+from web import WebPeli, app, main, pelit
 
 
 class WebPeliTest(unittest.TestCase):
@@ -64,6 +64,46 @@ class WebPeliTest(unittest.TestCase):
         self.assertIn("Kierros päättyi tasapeliin.".encode(), response.data)
         peli = next(iter(pelit.values()))
         self.assertEqual(peli.tuomari.tasapelit, 1)
+
+    def test_game_requires_three_wins_and_a_two_win_lead(self):
+        peli = WebPeli("a")
+        for ensimmainen, toinen in (
+            ("k", "s"),
+            ("p", "k"),
+            ("s", "k"),
+            ("p", "s"),
+            ("k", "s"),
+        ):
+            peli.pelaa_kierros(ensimmainen, toinen)
+
+        self.assertEqual((peli.tuomari.ekan_pisteet, peli.tuomari.tokan_pisteet), (3, 2))
+        self.assertFalse(peli.on_paattynyt)
+
+        peli.pelaa_kierros("k", "s")
+
+        self.assertTrue(peli.on_paattynyt)
+        self.assertEqual(peli.voittaja, "Pelaaja 1")
+        with self.assertRaisesRegex(ValueError, "Peli on jo päättynyt"):
+            peli.pelaa_kierros("k", "s")
+
+    def test_finished_game_does_not_accept_more_moves(self):
+        self.client.post("/uusi-peli", data={"pelimuoto": "a"})
+        for _ in range(3):
+            self.client.post(
+                "/siirto",
+                data={"ensimmainen_siirto": "k", "toinen_siirto": "s"},
+            )
+
+        response = self.client.post(
+            "/siirto",
+            data={"ensimmainen_siirto": "k", "toinen_siirto": "s"},
+            follow_redirects=True,
+        )
+
+        self.assertIn("Peli päättyi".encode(), response.data)
+        self.assertIn("Pelaaja 1 voitti pelin!".encode(), response.data)
+        self.assertIn("Peli on jo päättynyt.".encode(), response.data)
+        self.assertNotIn("Pelaa kierros".encode(), response.data)
 
     def test_mac_port_5000_is_rejected(self):
         with patch("web.sys.platform", "darwin"), patch.dict("web.os.environ", {"PORT": "5000"}):

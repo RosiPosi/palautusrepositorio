@@ -35,7 +35,26 @@ class WebPeli:
         else:
             self.tekoaly = None
 
+    @property
+    def on_paattynyt(self):
+        pisteet = (self.tuomari.ekan_pisteet, self.tuomari.tokan_pisteet)
+        return max(pisteet) >= 3 and abs(pisteet[0] - pisteet[1]) >= 2
+
+    @property
+    def voittaja(self):
+        if not self.on_paattynyt:
+            return None
+
+        if self.tuomari.ekan_pisteet > self.tuomari.tokan_pisteet:
+            return "Pelaaja 1"
+        if self.pelimuoto == "a":
+            return "Pelaaja 2"
+        return "Tietokone"
+
     def pelaa_kierros(self, ensimmainen_siirto, toinen_siirto=None):
+        if self.on_paattynyt:
+            raise ValueError("Peli on jo päättynyt.")
+
         if self.tekoaly is not None:
             toinen_siirto = self.tekoaly.anna_siirto()
 
@@ -103,6 +122,10 @@ def siirto():
     peli = nykyinen_peli()
     if peli is None:
         flash("Aloita uusi peli ennen siirron tekemistä.")
+        return redirect(url_for("index"))
+
+    if peli.on_paattynyt:
+        flash("Peli on jo päättynyt. Aloita uusi peli.")
         return redirect(url_for("index"))
 
     ensimmainen_siirto = request.form.get("ensimmainen_siirto")

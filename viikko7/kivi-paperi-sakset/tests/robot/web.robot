@@ -30,3 +30,25 @@ Parannettu Tekoaly Pelaa Olemassa Olevalla Pelilogiikalla
     Click    button >> text=Pelaa kierros
     Get Text    body    *=    Kierros päättyi tasapeliin.
     Get Text    section[aria-label="Pelitilanne"]    *=    Tasapelit 1
+
+Peli Jatkuu Kunnes Kolme Voittoa Ja Kahden Voiton Johto Täyttyvät
+    Aloita pelimuoto    a
+    Pelaa Kierros    k    s
+    Pelaa Kierros    p    k
+    Pelaa Kierros    s    k
+    Pelaa Kierros    p    s
+    Pelaa Kierros    k    s
+    Get Text    section[aria-label="Pelitilanne"]    *=    Pelaaja 1 3
+    Get Text    section[aria-label="Pelitilanne"]    *=    Pelaaja 2 2
+    Get Text    body    *=    Pelaa kierros
+    Pelaa Kierros    k    s
+    Get Text    body    *=    Pelaaja 1 voitti pelin!
+    Get Element Count    button >> text=Pelaa kierros    ==    0
+    Get Text    body    *=    Aloita uusi peli
+
+*** Keywords ***
+Pelaa Kierros
+    [Arguments]    ${eka}    ${toka}
+    Select Options By    id=ensimmainen_siirto    value    ${eka}
+    Select Options By    id=toinen_siirto    value    ${toka}
+    Click    button >> text=Pelaa kierros
