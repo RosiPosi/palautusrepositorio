@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi, paperi ja sakset</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="kortti">
+        <h1>Kivi, paperi ja sakset</h1>
+        <p class="esittely">Valitse pelimuoto ja pelaa kierros kerrallaan.</p>
+
+        {% for viesti in get_flashed_messages() %}
+            <p class="viesti" role="status">{{ viesti }}</p>
+        {% endfor %}
+
+        {% if peli %}
+            <h2>{{ pelimuodot[peli.pelimuoto] }}</h2>
+            <section class="pisteet" aria-label="Pelitilanne">
+                <p>Pelaaja 1 <strong>{{ peli.tuomari.ekan_pisteet }}</strong></p>
+                <p>
+                    {% if peli.pelimuoto == "a" %}Pelaaja 2{% else %}Tietokone{% endif %}
+                    <strong>{{ peli.tuomari.tokan_pisteet }}</strong>
+                </p>
+                <p>Tasapelit <strong>{{ peli.tuomari.tasapelit }}</strong></p>
+            </section>
+
+            {% if peli.viimeisin_kierros %}
+                <section class="tulos" aria-live="polite">
+                    <p>
+                        Pelaaja 1: <strong>{{ siirrot[peli.viimeisin_kierros.ensimmainen] }}</strong>
+                        <span aria-hidden="true">·</span>
+                        {% if peli.pelimuoto == "a" %}Pelaaja 2{% else %}Tietokone{% endif %}:
+                        <strong>{{ siirrot[peli.viimeisin_kierros.toinen] }}</strong>
+                    </p>
+                    <p>{{ peli.viimeisin_kierros.tulos }}</p>
+                </section>
+            {% endif %}
+
+            <form action="{{ url_for('siirto') }}" method="post" class="siirtolomake">
+                <label for="ensimmainen_siirto">Pelaaja 1:n siirto</label>
+                <select id="ensimmainen_siirto" name="ensimmainen_siirto">
+                    {% for tunnus, nimi in siirrot.items() %}
+                        <option value="{{ tunnus }}">{{ nimi }}</option>
+                    {% endfor %}
+                </select>
+
+                {% if peli.pelimuoto == "a" %}
+                    <label for="toinen_siirto">Pelaaja 2:n siirto</label>
+                    <select id="toinen_siirto" name="toinen_siirto">
+                        {% for tunnus, nimi in siirrot.items() %}
+                            <option value="{{ tunnus }}">{{ nimi }}</option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+
+                <button type="submit">Pelaa kierros</button>
+            </form>
+
+            <form action="{{ url_for('uusi_peli') }}" method="post">
+                <input type="hidden" name="pelimuoto" value="{{ peli.pelimuoto }}">
+                <button type="submit" class="toissijainen">Aloita uusi peli</button>
+            </form>
+        {% else %}
+            <h2>Aloita uusi peli</h2>
+            <form action="{{ url_for('uusi_peli') }}" method="post" class="siirtolomake">
+                <label for="pelimuoto">Pelimuoto</label>
+                <select id="pelimuoto" name="pelimuoto">
+                    {% for tunnus, nimi in pelimuodot.items() %}
+                        <option value="{{ tunnus }}">{{ nimi }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Aloita peli</button>
+            </form>
+        {% endif %}
+    </main>
+</body>
+</html>
