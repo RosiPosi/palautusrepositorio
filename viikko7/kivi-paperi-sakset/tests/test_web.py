@@ -105,6 +105,30 @@ class WebPeliTest(unittest.TestCase):
         self.assertIn("Peli on jo päättynyt.".encode(), response.data)
         self.assertNotIn("Pelaa kierros".encode(), response.data)
 
+    def test_player_two_can_win_and_finish_the_game(self):
+        self.client.post("/uusi-peli", data={"pelimuoto": "a"})
+        for _ in range(3):
+            response = self.client.post(
+                "/siirto",
+                data={"ensimmainen_siirto": "s", "toinen_siirto": "k"},
+                follow_redirects=True,
+            )
+
+        self.assertIn("Pelaaja 2 voitti pelin!".encode(), response.data)
+        self.assertNotIn("Pelaa kierros".encode(), response.data)
+
+    def test_ai_can_win_and_finish_the_game(self):
+        self.client.post("/uusi-peli", data={"pelimuoto": "b"})
+        for ensimmainen_siirto in ("k", "p", "s"):
+            response = self.client.post(
+                "/siirto",
+                data={"ensimmainen_siirto": ensimmainen_siirto},
+                follow_redirects=True,
+            )
+
+        self.assertIn("Tietokone voitti pelin!".encode(), response.data)
+        self.assertNotIn("Pelaa kierros".encode(), response.data)
+
     def test_mac_port_5000_is_rejected(self):
         with patch("web.sys.platform", "darwin"), patch.dict("web.os.environ", {"PORT": "5000"}):
             with self.assertRaisesRegex(ValueError, "Portti 5000"):

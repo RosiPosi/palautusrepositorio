@@ -46,9 +46,30 @@ Peli Jatkuu Kunnes Kolme Voittoa Ja Kahden Voiton Johto Täyttyvät
     Get Element Count    button >> text=Pelaa kierros    ==    0
     Get Text    body    *=    Aloita uusi peli
 
+Pelaaja Kaksi Voi Voittaa Ja Paattaa Pelin
+    Aloita pelimuoto    a
+    Pelaa Kierros    s    k
+    Pelaa Kierros    s    k
+    Pelaa Kierros    s    k
+    Get Text    body    *=    Pelaaja 2 voitti pelin!
+    Get Element Count    button >> text=Pelaa kierros    ==    0
+
+Tekoaly Voi Voittaa Ja Paattaa Pelin
+    Aloita pelimuoto    b
+    Pelaa Tekoalykierros    k
+    Pelaa Tekoalykierros    p
+    Pelaa Tekoalykierros    s
+    Get Text    body    *=    Tietokone voitti pelin!
+    Get Element Count    button >> text=Pelaa kierros    ==    0
+
 *** Keywords ***
 Pelaa Kierros
     [Arguments]    ${eka}    ${toka}
     Select Options By    id=ensimmainen_siirto    value    ${eka}
     Select Options By    id=toinen_siirto    value    ${toka}
+    Click    button >> text=Pelaa kierros
+
+Pelaa Tekoalykierros
+    [Arguments]    ${siirto}
+    Select Options By    id=ensimmainen_siirto    value    ${siirto}
     Click    button >> text=Pelaa kierros

@@ -14,6 +14,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 SIIRROT = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
+VOITTORAJA = 3
+JOHTORAJA = 2
 PELIMUODOT = {
     "a": "Ihmistä vastaan",
     "b": "Tekoälyä vastaan",
@@ -38,7 +40,7 @@ class WebPeli:
     @property
     def on_paattynyt(self):
         pisteet = (self.tuomari.ekan_pisteet, self.tuomari.tokan_pisteet)
-        return max(pisteet) >= 3 and abs(pisteet[0] - pisteet[1]) >= 2
+        return max(pisteet) >= VOITTORAJA and abs(pisteet[0] - pisteet[1]) >= JOHTORAJA
 
     @property
     def voittaja(self):
