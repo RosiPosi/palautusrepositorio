@@ -1,7 +1,7 @@
 Päätyikö agentti toimivaan ratkaisuun, ja miten varmistuit siitä?
 - Agentti toeutti ratkaisun ja varmistin sen tutkimalla sen prosessia ja testaamalla ohjelman.
 Kuinka paljon jouduit ohjaamaan agenttia matkan varrella?
-- Se ymmärsi suurimmanosan kaikesta. Minun ei täytynyt korjata liikoja.
+- Se ymmärsi suurimmanosan kaikesta. Se epäonnistui siinä, että pelimuodon voisi vaihtaa ja jätti pelaajan ikuisesti samaan pellimuotoon. Täytyi se korjata.
 Kuinka hyviä agentin tekemät testit olivat?
 - Agentin tekemät testit olivat järkeviä ja ymmärrettäviä.
 Onko agentin tekemä koodi ymmärrettävää, ja miten agentti muutti edellisessä tehtävässä tekemääsi koodia?
