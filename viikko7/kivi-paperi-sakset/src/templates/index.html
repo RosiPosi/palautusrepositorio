@@ -64,9 +64,14 @@
                     <button type="submit">Pelaa kierros</button>
                 </form>
             {% endif %}
-            <form action="{{ url_for('uusi_peli') }}" method="post">
-                <input type="hidden" name="pelimuoto" value="{{ peli.pelimuoto }}">
-                <button type="submit" class="toissijainen">Aloita uusi peli</button>
+            <form action="{{ url_for('uusi_peli') }}" method="post" class="siirtolomake">
+                <label for="pelimuoto">Pelimuoto uudelle pelille</label>
+                <select id="pelimuoto" name="pelimuoto">
+                    {% for tunnus, nimi in pelimuodot.items() %}
+                        <option value="{{ tunnus }}" {% if tunnus == peli.pelimuoto %}selected{% endif %}>{{ nimi }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Aloita uusi peli</button>
             </form>
         {% else %}
             <h2>Aloita uusi peli</h2>

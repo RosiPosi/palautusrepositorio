@@ -34,6 +34,31 @@ class WebPeliTest(unittest.TestCase):
         peli = next(iter(pelit.values()))
         self.assertEqual(peli.tuomari.ekan_pisteet, 1)
 
+    def test_game_mode_can_be_changed_after_starting_a_game(self):
+        self.client.post("/uusi-peli", data={"pelimuoto": "a"})
+        self.client.post(
+            "/siirto",
+            data={"ensimmainen_siirto": "k", "toinen_siirto": "s"},
+        )
+
+        response = self.client.get("/")
+        self.assertIn(b'<select id="pelimuoto" name="pelimuoto">', response.data)
+        self.assertIn(b'<option value="a" selected>', response.data)
+        self.assertIn(b'<option value="b"', response.data)
+
+        response = self.client.post(
+            "/uusi-peli",
+            data={"pelimuoto": "b"},
+            follow_redirects=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        peli = next(iter(pelit.values()))
+        self.assertEqual(peli.pelimuoto, "b")
+        self.assertEqual(peli.tuomari.ekan_pisteet, 0)
+        self.assertEqual(peli.tuomari.tokan_pisteet, 0)
+        self.assertIsNone(peli.viimeisin_kierros)
+
     def test_ai_game_uses_existing_ai_and_rejects_invalid_moves(self):
         self.client.post("/uusi-peli", data={"pelimuoto": "b"})
         response = self.client.post(
